@@ -10,6 +10,7 @@ import (
 
 const (
 	dateFormat       = "20060102"
+	searchDateFormat = "02.01.2006"
 	maxCommentLength = 1000
 	maxTitleLength   = 255
 	maxRepeatLength  = 128
@@ -17,6 +18,15 @@ const (
 
 func ValidationDate(date string) (time.Time, error) {
 	return time.Parse(dateFormat, date)
+}
+
+func ValidationSearchDate(date string) (string, error) {
+	t, err := time.Parse(searchDateFormat, date)
+	if err != nil {
+		return "", err
+	}
+
+	return t.Format(dateFormat), nil
 }
 
 func ValidationTitle(title string) error {

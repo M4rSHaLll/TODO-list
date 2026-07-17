@@ -58,10 +58,62 @@ func AddTask(db *sql.DB, task *model.Task) (int64, error) {
 	return id, err
 }
 
-func GetTasks(db *sql.DB, quantity int) ([]*model.TaskDTO, error) {
+func GetTasks(db *sql.DB, quantity int64) ([]*model.TaskDTO, error) {
 	tasks := []*model.TaskDTO{}
 	query := `SELECT id, date, title, comment, repeat FROM scheduler ORDER BY date LIMIT ?`
 	rows, err := db.Query(query, quantity)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var task model.TaskDTO
+		err := rows.Scan(&task.ID, &task.Date, &task.Title, &task.Comment, &task.Repeat)
+		if err != nil {
+			return nil, err
+		}
+		tasks = append(tasks, &task)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return tasks, nil
+}
+
+func GetTasksByDate(db *sql.DB, date string, quantity int64) ([]*model.TaskDTO, error) {
+	tasks := []*model.TaskDTO{}
+	query := `SELECT id, date, title, comment, repeat FROM scheduler WHERE date = ? LIMIT ?`
+
+	rows, err := db.Query(query, date, quantity)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var task model.TaskDTO
+		err := rows.Scan(&task.ID, &task.Date, &task.Title, &task.Comment, &task.Repeat)
+		if err != nil {
+			return nil, err
+		}
+		tasks = append(tasks, &task)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return tasks, nil
+}
+
+func GetTasksByKeyword(db *sql.DB, keyword string, quantity int64) ([]*model.TaskDTO, error) {
+	tasks := []*model.TaskDTO{}
+	query := `SELECT id, date, title, comment, repeat FROM scheduler 
+		WHERE title LIKE ? OR comment LIKE ? ORDER BY date LIMIT ?`
+
+	pattern := "%" + keyword + "%"
+	rows, err := db.Query(query, pattern, pattern, quantity)
 	if err != nil {
 		return nil, err
 	}
