@@ -3,6 +3,7 @@ package api
 import (
 	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
 )
 
@@ -30,7 +31,8 @@ func writeJSON(w http.ResponseWriter, statusCode int, data interface{}) {
 
 	body, err := json.Marshal(data)
 	if err != nil {
-		writeBadRequest(w, "Failed to encode response")
+		log.Println(err)
+		writeBadRequest(w, http.StatusBadRequest, "Failed to encode response")
 		return
 	}
 
@@ -38,7 +40,7 @@ func writeJSON(w http.ResponseWriter, statusCode int, data interface{}) {
 	w.Write(body)
 }
 
-func writeBadRequest(w http.ResponseWriter, message string) {
+func writeBadRequest(w http.ResponseWriter, statusCode int, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusBadRequest)
 	w.Write([]byte(`{"error": "` + message + `"}`))

@@ -16,11 +16,11 @@ const (
 	maxRepeatLength  = 128
 )
 
-func ValidationDate(date string) (time.Time, error) {
+func Date(date string) (time.Time, error) {
 	return time.Parse(dateFormat, date)
 }
 
-func ValidationSearchDate(date string) (string, error) {
+func SearchDate(date string) (string, error) {
 	t, err := time.Parse(searchDateFormat, date)
 	if err != nil {
 		return "", err
@@ -29,7 +29,7 @@ func ValidationSearchDate(date string) (string, error) {
 	return t.Format(dateFormat), nil
 }
 
-func ValidationTitle(title string) error {
+func Title(title string) error {
 	if title == "" {
 		return errors.New("title cannot be empty")
 	}
@@ -39,14 +39,14 @@ func ValidationTitle(title string) error {
 	return nil
 }
 
-func ValidationComment(comment string) error {
+func Comment(comment string) error {
 	if utf8.RuneCountInString(comment) > maxCommentLength {
 		return errors.New("comment cannot exceed 1000 characters")
 	}
 	return nil
 }
 
-func ValidationRepeat(repeat string) ([]string, error) {
+func Repeat(repeat string) ([]string, error) {
 	if len(repeat) > maxRepeatLength {
 		return nil, errors.New("repeat cannot exceed 128 characters")
 	}

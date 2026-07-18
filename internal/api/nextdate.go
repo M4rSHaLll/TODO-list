@@ -14,7 +14,7 @@ func (h *Handler) NextDateHandler(w http.ResponseWriter, r *http.Request) {
 	dstart := r.URL.Query().Get("date")
 	repeat := r.URL.Query().Get("repeat")
 
-	nowDate, err := validation.ValidationDate(now)
+	nowDate, err := validation.Date(now)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
@@ -32,12 +32,12 @@ func (h *Handler) NextDateHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func NextDate(now time.Time, dstart string, repeat string) (string, error) {
-	startDate, err := validation.ValidationDate(dstart)
+	startDate, err := validation.Date(dstart)
 	if err != nil {
 		return "", err
 	}
 
-	rep, err := validation.ValidationRepeat(repeat)
+	rep, err := validation.Repeat(repeat)
 	if err != nil {
 		return "", err
 	}
@@ -69,13 +69,13 @@ func NearestDate(now time.Time, dstart string, repeat string) (string, error) {
 		return now.Format(dateFormat), nil
 	}
 
-	startDate, err := validation.ValidationDate(dstart)
+	startDate, err := validation.Date(dstart)
 	if err != nil {
 		return "", err
 	}
 
 	if repeat != "" {
-		_, err = validation.ValidationRepeat(repeat)
+		_, err = validation.Repeat(repeat)
 		if err != nil {
 			return "", err
 		}

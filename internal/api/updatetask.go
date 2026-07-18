@@ -4,6 +4,7 @@ import (
 	"TODO-list/internal/db"
 	"TODO-list/internal/model"
 	"TODO-list/internal/validation"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -14,22 +15,25 @@ func (h *Handler) UpdateTaskHandler(w http.ResponseWriter, r *http.Request) {
 	var err error
 
 	if err = decoderJSON(r, &taskDTO); err != nil {
-		writeBadRequest(w, "Invalid request body")
+		log.Println(err)
+		writeBadRequest(w, http.StatusBadRequest, "Invalid request body")
 		return
 	}
 
 	if taskDTO.ID == "" {
-		writeBadRequest(w, "Missing task ID")
+		writeBadRequest(w, http.StatusBadRequest, "Missing task ID")
 		return
 	}
 
-	if err = validation.ValidationTitle(taskDTO.Title); err != nil {
-		writeBadRequest(w, err.Error())
+	if err = validation.Title(taskDTO.Title); err != nil {
+		log.Println(err)
+		writeBadRequest(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
-	if err = validation.ValidationComment(taskDTO.Comment); err != nil {
-		writeBadRequest(w, err.Error())
+	if err = validation.Comment(taskDTO.Comment); err != nil {
+		log.Println(err)
+		writeBadRequest(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
@@ -40,14 +44,16 @@ func (h *Handler) UpdateTaskHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		taskDTO.Date, err = NearestDate(now, taskDTO.Date, taskDTO.Repeat)
 		if err != nil {
-			writeBadRequest(w, "Invalid date format")
+			log.Println(err)
+			writeBadRequest(w, http.StatusBadRequest, "Invalid date format")
 			return
 		}
 	}
 
 	id, err := strconv.ParseInt(taskDTO.ID, 10, 64)
 	if err != nil {
-		writeBadRequest(w, "Invalid id format")
+		log.Println(err)
+		writeBadRequest(w, http.StatusBadRequest, "Invalid id format")
 		return
 	}
 
@@ -61,7 +67,8 @@ func (h *Handler) UpdateTaskHandler(w http.ResponseWriter, r *http.Request) {
 
 	err = db.UpdateTask(h.db, &task)
 	if err != nil {
-		writeBadRequest(w, "Failed to update task")
+		log.Println(err)
+		writeBadRequest(w, http.StatusInternalServerError, "Failed to update task")
 		return
 	}
 
